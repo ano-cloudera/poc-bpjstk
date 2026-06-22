@@ -222,7 +222,7 @@ def validate_and_transform(
     """
     valid: list[dict] = []
     errors: list[str] = []
-    now = datetime.utcnow()
+    now = datetime.now(__import__("datetime").timezone.utc).replace(tzinfo=None)
 
     for i, row in enumerate(rows, start=2):  # row 1 = header
         record: dict[str, Any] = {
