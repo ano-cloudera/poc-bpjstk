@@ -1,0 +1,97 @@
+# =============================================================================
+# Cloudera AI Workbench PoC — Python Dependencies
+# =============================================================================
+# Install: pip install -r requirements.txt
+#
+# In CAI Sessions and Jobs, add this file as the project requirements file
+# via Project Settings > Engine > Additional packages (or requirements.txt).
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Impala connectivity
+# impyla: Python DBAPI 2.0 driver for Impala
+# thrift: required transport backend for impyla
+# thrift-sasl: LDAP/Kerberos SASL auth support for impyla
+# -----------------------------------------------------------------------------
+impyla==0.19.0
+thrift==0.16.0
+thrift-sasl==0.4.3
+bitarray==2.9.2
+
+# -----------------------------------------------------------------------------
+# Data processing (ML pipeline)
+# -----------------------------------------------------------------------------
+pandas==2.2.2
+numpy==1.26.4
+scikit-learn==1.4.2
+pyarrow==16.1.0
+
+# -----------------------------------------------------------------------------
+# Time series forecasting models
+# prophet: Facebook/Meta Prophet for baseline time series model
+# lightgbm: gradient boosting for improved forecasting model
+# statsmodels: SARIMAX and decomposition utilities
+# -----------------------------------------------------------------------------
+prophet==1.1.5
+lightgbm==4.3.0
+statsmodels==0.14.2
+
+# -----------------------------------------------------------------------------
+# PDF parsing (RAG pipeline)
+# pdfplumber: primary PDF text extraction with page/layout metadata
+# pymupdf: fallback for complex PDF layouts (imported as "fitz")
+# -----------------------------------------------------------------------------
+pdfplumber==0.11.0
+pymupdf==1.24.4
+
+# -----------------------------------------------------------------------------
+# Vector database client
+# qdrant-client: Qdrant Python SDK for upsert and semantic search
+# -----------------------------------------------------------------------------
+qdrant-client==1.9.1
+
+# -----------------------------------------------------------------------------
+# Embedding (CPU fallback for local dev; GPU endpoint used in production)
+# sentence-transformers: local embedding model for development and testing
+# -----------------------------------------------------------------------------
+sentence-transformers==3.0.1
+
+# -----------------------------------------------------------------------------
+# Tool Server (MCP / OpenAPI)
+# fastapi: REST framework for OpenAPI Tool Server pattern
+# uvicorn: ASGI server for FastAPI
+# httpx: async HTTP client for calling ML and LLM endpoints
+# pydantic: data validation for tool input/output schemas
+# -----------------------------------------------------------------------------
+fastapi==0.111.0
+uvicorn==0.30.1
+httpx==0.27.0
+pydantic==2.7.3
+pydantic-settings==2.3.3
+
+# -----------------------------------------------------------------------------
+# SQLite session memory
+# (sqlite3 is part of Python stdlib — no pip install needed)
+# aiosqlite: async SQLite access for FastAPI routes
+# -----------------------------------------------------------------------------
+aiosqlite==0.20.0
+
+# -----------------------------------------------------------------------------
+# CAI Experiments / MLflow tracking
+# mlflow: experiment tracking compatible with CAI Experiments API
+# cml: Cloudera Machine Learning Python SDK (pre-installed in CAI runtime,
+#      listed here for explicit documentation)
+# -----------------------------------------------------------------------------
+mlflow==2.13.2
+# cml  # Pre-installed in CAI runtime. Do not install via pip in production.
+
+# -----------------------------------------------------------------------------
+# Utilities
+# python-dotenv: load .env file for local development
+# tenacity: retry logic for endpoint calls and Impala queries
+# python-dateutil: date parsing utilities
+# uuid: part of stdlib, no install needed
+# -----------------------------------------------------------------------------
+python-dotenv==1.0.1
+tenacity==8.3.0
+python-dateutil==2.9.0.post0
