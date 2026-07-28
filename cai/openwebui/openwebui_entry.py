@@ -73,6 +73,36 @@ def ensure_openwebui(env: dict) -> None:
     logging.info("open-webui installed.")
 
 
+def _log_frontend_diagnostics() -> None:
+    """Log whether the built SPA frontend is present in the installed package.
+
+    Open WebUI mounts its static frontend at "/" only if it finds the built
+    `build/` directory next to the `open_webui` package; if missing, FastAPI
+    falls through to the default 404 handler for "/" while API routes (which
+    are registered explicitly) keep working — exactly the symptom of API
+    endpoints returning valid JSON while "/" returns {"detail":"Not Found"}.
+    """
+    try:
+        import open_webui
+        pkg_dir = Path(open_webui.__file__).parent
+        logging.info("open_webui package dir: %s", pkg_dir)
+        frontend_dir = pkg_dir / "frontend"
+        build_dir = pkg_dir / "build"
+        for candidate in (frontend_dir, build_dir):
+            exists = candidate.exists()
+            logging.info("Frontend candidate %s: %s", candidate, "FOUND" if exists else "MISSING")
+        if not frontend_dir.exists() and not build_dir.exists():
+            logging.error(
+                "No built frontend directory found under %s. "
+                "The open-webui wheel for this version may be missing the "
+                "bundled SPA build — '/' will 404 while API routes keep working. "
+                "Try: pip install --force-reinstall --no-cache-dir open-webui==%s",
+                pkg_dir, _OPENWEBUI_VERSION,
+            )
+    except Exception as e:
+        logging.warning("Frontend diagnostics failed: %s", e)
+
+
 def main() -> None:
     logging.basicConfig(
         level=logging.INFO,
@@ -102,6 +132,7 @@ def main() -> None:
     Path(_WEBUI_DATA_DIR).mkdir(parents=True, exist_ok=True)
 
     ensure_openwebui(env)
+    _log_frontend_diagnostics()
 
     cmd = [
         sys.executable, "-m", "uvicorn",

@@ -84,6 +84,51 @@ def _dep_version(pkg: str) -> tuple:
             sys.path.remove(str(_DEPS_DIR))
 
 
+def _log_gpu_diagnostics() -> None:
+    """Log GPU visibility/capability info to help diagnose Application-only CUDA failures."""
+    for var in (
+        "NVIDIA_VISIBLE_DEVICES",
+        "NVIDIA_DRIVER_CAPABILITIES",
+        "CUDA_VISIBLE_DEVICES",
+        "CUDA_DEVICE_ORDER",
+    ):
+        logging.info("%s=%s", var, os.getenv(var, "<unset>"))
+
+    try:
+        result = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name,driver_version,memory.total,memory.used",
+             "--format=csv,noheader"],
+            capture_output=True, text=True, timeout=15,
+        )
+        if result.returncode == 0:
+            logging.info("nvidia-smi: %s", result.stdout.strip())
+        else:
+            logging.warning("nvidia-smi exited %d: %s", result.returncode, result.stderr.strip())
+    except FileNotFoundError:
+        logging.warning("nvidia-smi not found in container — GPU likely not attached at driver level.")
+    except Exception as e:
+        logging.warning("nvidia-smi check failed: %s", e)
+
+    try:
+        sys.path.insert(0, str(_DEPS_DIR))
+        import torch
+        logging.info(
+            "torch=%s built_for_cuda=%s cuda_available=%s",
+            torch.__version__, torch.version.cuda, torch.cuda.is_available(),
+        )
+        if torch.cuda.is_available():
+            try:
+                free, total = torch.cuda.mem_get_info()
+                logging.info("cuda.mem_get_info OK: free=%d total=%d", free, total)
+            except Exception as e:
+                logging.error("cuda.mem_get_info FAILED: %s", e)
+    except Exception as e:
+        logging.warning("torch GPU probe failed: %s", e)
+    finally:
+        if str(_DEPS_DIR) in sys.path:
+            sys.path.remove(str(_DEPS_DIR))
+
+
 def ensure_deps() -> None:
     vllm_ver = _dep_version("vllm")
     tr_ver = _dep_version("transformers")
@@ -135,6 +180,7 @@ def main() -> None:
     logging.info("GPU memory utilization:   %s", gpu_mem)
     logging.info("Tensor parallel size:     %s", tensor_parallel)
 
+    _log_gpu_diagnostics()
     ensure_deps()
 
     cmd = [
